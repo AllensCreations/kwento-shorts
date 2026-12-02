@@ -1,14 +1,47 @@
 # Kwento Shorts 🇵🇭
 
-A production studio & AI-skill repository for **30–45 second vertical animated Filipino Old & Funny Stories** (`1080x1920`, `30 fps`), designed for Facebook Reels / Shorts.
+A production studio & AI-agent skill for **30–45 second vertical animated Filipino Old & Funny Stories** (`1080x1920`, `30 fps`), built for Facebook Reels / Shorts.
 
-Built on a Three.js r160 3D barrio world + flat 2D bean-head Filipino cartoon cards rendered headlessly via Playwright Chromium (no GPU or Remotion required), paired with Taglish voiceover timing and automated `-6 dB` gated-RMS audio mixing.
+Run `install.sh`, type **`/kwentoshort`** in your AI agent, pick 1 of the 10 generated Filipino story ideas, and the agent automatically writes the Taglish script, generates the voiceover audio, animates the 2D/3D barrio scene, mixes music/SFX at `-6 dB`, and outputs a ready-to-post MP4.
+
+---
+
+## One-Command Setup
+
+### Prerequisites
+- **Node.js** >= 22.6
+- **Python 3** with `numpy` and `Pillow`
+- **ffmpeg** & **ffprobe**
+- **Playwright** with Chromium (`npm i -g playwright && npx playwright install chromium`)
+
+### Install the `/kwentoshort` Skill
+```bash
+git clone https://github.com/AllensCreations/kwento-shorts.git
+cd kwento-shorts
+bash install.sh
+```
+
+`install.sh` will:
+1. Install `/kwentoshort` (`SKILL.md` + `kit/` symlink) into `~/.agents/skills/kwentoshort` and `~/.gemini/config/skills/kwentoshort`.
+2. Check required CLI tools (`node`, `python3`, `ffmpeg`, `git`, `playwright`).
+3. Install `edge-tts` so your AI agent can auto-generate Filipino/Taglish voiceovers (`fil-PH-AngeloNeural`, `fil-PH-BlessicaNeural`, `en-PH-JamesNeural`, `en-PH-RosaNeural`).
+
+---
+
+## AI Agent Workflow (`/kwentoshort`)
+
+1. **Start**: Type `/kwentoshort` in your AI agent (optionally add a vibe like *"barrio ghost comedy"* or *"Juan Tamad style"*).
+2. **Pick an Idea**: The agent gives you **10 numbered 30–45s Filipino story ideas**. Reply with a number (`1`–`10`).
+3. **Auto-Build**: The agent writes the 30–45s Taglish script, generates `voice.mp3` via `tts.py`, aligns phrases with `timing.py`, builds the 3D/2D animation (`story.js` + `cast.js`), mixes music/SFX at `-6 dB` (`mix.py`), renders frames via headless Chromium (`render.mjs`), and encodes the final `1080x1920` MP4 (`finish.sh`).
+
+---
 
 ## Repository Structure
 
 ```
 kwento-shorts/
-├── SKILL.md                      # AI agent skill for 30-45s Filipino story generation
+├── install.sh                    # One-command installer for /kwentoshort skill & deps
+├── SKILL.md                      # AI agent skill (/kwentoshort)
 └── kit/
     ├── README.md                 # Engine & tools quick reference
     ├── vendor/
@@ -21,7 +54,7 @@ kwento-shorts/
     │   └── cast.js               # Filipino cast (pinoyFront, salakot, barong, pusod, tsinelas)
     ├── tools/
     │   ├── setup.sh              # Scaffolds a new short project directory
-    │   ├── tts.py                # Optional Edge-TTS Filipino/Taglish voiceover generator
+    │   ├── tts.py                # Edge-TTS Filipino/Taglish voiceover generator
     │   ├── timing.py             # Aligns script phrases to voiceover audio
     │   ├── mix.py                # Gated-RMS 50% (-6 dB) music + peak-capped SFX mixer
     │   ├── render.mjs            # Playwright headless WebGL frame renderer
@@ -34,8 +67,8 @@ kwento-shorts/
 ## Filipino Cast (`OUTFITS` in `kit/engine/cast.js`)
 
 - `juan` — Camisa de chino, rolled pants, tsinelas, salakot
-- `lolo` — Barong Tagalog, white hair/moustache, tsinelas (supports `cane` pose)
-- `lola` — Baro't saya, hair bun (`pusod`), tsinelas (supports `fan` pose)
+- `lolo` — Barong Tagalog, white hair/moustache, tsinelas (`cane` pose supported)
+- `lola` — Baro't saya, hair bun (`pusod`), tsinelas (`fan` pose supported)
 - `kapitan` — Stout Barangay Captain in embroidered barong
 - `tindera` — Sari-sari store vendor with apron & `pusod`
 - `bata` — Barrio kid proportions with bright shirt & tsinelas
@@ -43,35 +76,17 @@ kwento-shorts/
 - `albularyo` — Folk healer with bandana & beard
 - `kuya` / `ate` — Classic everyday Filipino characters
 
-## Requirements
-
-- **Node.js** >= 22.6 (for native `stripTypeScriptTypes`)
-- **Python 3** with `numpy` and `Pillow` (`edge-tts` optional for `tts.py`)
-- **ffmpeg** & **ffprobe**
-- **Playwright** with Chromium (`npm i -g playwright && npx playwright install chromium`)
-
-## Quick Start
+## Manual CLI Usage (Without an AI Agent)
 
 ```bash
-# 1. Create a new 30-45s short project from the starter Filipino template
 bash kit/tools/setup.sh ~/shorts/juan-bayabas
 cd ~/shorts/juan-bayabas
-
-# 2. Generate a Taglish voiceover (or bring your own voice.mp3 / voice.wav)
 python3 tts.py script.txt --voice fil-PH-AngeloNeural --out voice.mp3
-
-# 3. Align timing & check phrases
 python3 timing.py voice.mp3 script.txt --out work
-
-# 4. Preview stills contact sheet before full render
 node render.mjs stills "5,150,300,450,600,750,900"
 python3 sheet.py stills stills/sheet.jpg
-
-# 5. Synthesize barrio music + SFX and mix at -6 dB
 python3 audio.py
 python3 mix.py voice.mp3 music.wav sfx.wav
-
-# 6. Render all frames & encode final 1080x1920 MP4
 node render.mjs frames "0-1049"
 bash finish.sh "Si Juan at ang Bayabas"
 ```
